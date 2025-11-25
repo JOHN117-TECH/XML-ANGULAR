@@ -1,40 +1,19 @@
-import {
-  Component, ComponentFactoryResolver, ViewChild,
-  ViewContainerRef, Input, OnInit
-} from '@angular/core';
-import { componentMapper } from '../mappers/component-mapper';
+import { CommonModule } from "@angular/common";
+import { Component, Input } from "@angular/core";
+import { XmlNodeComponent } from "../components/xml-node/xml-node";
 
 @Component({
   selector: 'app-dynamic-host',
-  template: `<ng-template #container></ng-template>`
+  template: `
+    <div class="xml-tree">
+      <ng-container *ngIf="data">
+         <app-xml-node [node]="data"></app-xml-node>
+      </ng-container>
+    </div>
+  `,
+  standalone: true,
+  imports: [CommonModule, XmlNodeComponent]
 })
-export class DynamicHostComponent implements OnInit {
-
-  @ViewChild('container', { read: ViewContainerRef, static: true }) container!: ViewContainerRef;
-  @Input() xmlData: any = {};
-
-  constructor(private cfr: ComponentFactoryResolver) { }
-
-  ngOnInit() {
-    this.render(this.xmlData);
-  }
-
-
-  render(node: any) {
-    if (!node || typeof node !== 'object') return;
-
-    Object.keys(node).forEach(key => {
-      const item = node[key];
-
-      if (componentMapper[key]) {
-        const factory = this.cfr.resolveComponentFactory(componentMapper[key]);
-        const componentRef = this.container.createComponent(factory);
-
-        (componentRef.instance as any).data = item;
-
-      } else if (typeof item === 'object') {
-        this.render(item);
-      }
-    });
-  }
+export class DynamicHostComponent {
+  @Input() data: any;
 }

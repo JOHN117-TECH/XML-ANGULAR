@@ -1,58 +1,44 @@
-import { Injectable } from '@angular/core';
-
-
-export interface ControlDTO {
-    tipo: string;
-    nombre?: string;
-    props: Record<string, any>;
-}
-
-export interface PantallaDTO {
-    documento: any;
-    tabla: any;
-    procesando: any;
-    controles: ControlDTO[];
-}
+import { Injectable } from "@angular/core";
 
 @Injectable({ providedIn: 'root' })
 export class XmlParserService {
 
-    parseXmlToJson(xmlString: string): any {
+    parse(xmlString: string): any {
         const parser = new DOMParser();
-        const xml = parser.parseFromString(xmlString, 'text/xml');
+        const xml = parser.parseFromString(xmlString, 'application/xml');
 
-        const json = this.xmlToJson(xml.documentElement);
-        return json;
+        if (xml.querySelector("parsererror")) {
+            throw new Error("XML inválido o mal formado");
+        }
+
+        return this.nodeToJson(xml.documentElement);
     }
 
-    private xmlToJson(xml: any): any {
+    private nodeToJson(node: any): any {
         let obj: any = {};
 
-        if (xml.nodeType === 1 && xml.attributes.length > 0) {
-            for (let j = 0; j < xml.attributes.length; j++) {
-                const attribute = xml.attributes.item(j);
-                obj[attribute.nodeName] = attribute.nodeValue;
+        // Atributos
+        if (node.attributes) {
+            for (let i = 0; i < node.attributes.length; i++) {
+                const attr = node.attributes[i];
+                obj[`@${attr.nodeName}`] = attr.nodeValue;
             }
         }
 
-        if (xml.hasChildNodes()) {
-            for (let i = 0; i < xml.childNodes.length; i++) {
-                const item = xml.childNodes.item(i);
+        // Hijos
+        for (let i = 0; i < node.childNodes.length; i++) {
+            const child = node.childNodes[i];
 
-                if (item.nodeType === 3 && item.nodeValue.trim() !== '') {
-                    return item.nodeValue.trim();
-                }
+            // Ignorar espacios en blanco
+            if (child.nodeType === 3 && child.nodeValue.trim() === "") continue;
 
-                if (item.nodeType !== 1) continue;
+            if (child.nodeType === 3) {
+                obj["#text"] = child.nodeValue.trim();
+            } else {
+                const name = child.nodeName;
 
-                const nodeName = item.nodeName;
-
-                if (!obj[nodeName]) {
-                    obj[nodeName] = this.xmlToJson(item);
-                } else {
-                    if (!Array.isArray(obj[nodeName])) obj[nodeName] = [obj[nodeName]];
-                    obj[nodeName].push(this.xmlToJson(item));
-                }
+                if (!obj[name]) obj[name] = [];
+                obj[name].push(this.nodeToJson(child));
             }
         }
 
