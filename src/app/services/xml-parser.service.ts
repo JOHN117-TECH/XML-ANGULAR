@@ -5,10 +5,10 @@ export class XmlParserService {
 
     parse(xmlString: string): any {
         const parser = new DOMParser();
-        const xml = parser.parseFromString(xmlString, 'application/xml');
+        const xml = parser.parseFromString(xmlString, "application/xml");
 
         if (xml.querySelector("parsererror")) {
-            throw new Error("XML inválido o mal formado");
+            throw new Error("XML inválido");
         }
 
         return this.nodeToJson(xml.documentElement);
@@ -16,29 +16,47 @@ export class XmlParserService {
 
     private nodeToJson(node: any): any {
         let obj: any = {};
+        let hasElementChild = false;
 
         // Atributos
-        if (node.attributes) {
-            for (let i = 0; i < node.attributes.length; i++) {
-                const attr = node.attributes[i];
-                obj[`@${attr.nodeName}`] = attr.nodeValue;
+        if (node.attributes && node.attributes.length > 0) {
+            for (let attr of node.attributes) {
+                obj[`@${attr.name}`] = attr.value;
             }
         }
 
-        // Hijos
-        for (let i = 0; i < node.childNodes.length; i++) {
-            const child = node.childNodes[i];
+        // Iterar hijos
+        for (let child of node.childNodes) {
 
-            // Ignorar espacios en blanco
-            if (child.nodeType === 3 && child.nodeValue.trim() === "") continue;
-
+            // Si es texto
             if (child.nodeType === 3) {
-                obj["#text"] = child.nodeValue.trim();
-            } else {
-                const name = child.nodeName;
+                const text = child.nodeValue.trim();
+                if (text) {
+                    obj = text; // si NO tiene más nodos hijos → texto directo
+                }
+                continue;
+            }
 
-                if (!obj[name]) obj[name] = [];
-                obj[name].push(this.nodeToJson(child));
+            // Si es elemento
+            if (child.nodeType === 1) {
+                hasElementChild = true;
+                const childName = child.nodeName;
+                const childObj = this.nodeToJson(child);
+
+                // Si el nodo no existe aún
+                if (!(childName in obj)) {
+                    obj[childName] = childObj;
+                }
+
+                // Si ya existe, convertir a array
+                else {
+                    // Primer elemento → lo convertimos en array
+                    if (!Array.isArray(obj[childName])) {
+                        obj[childName] = [obj[childName]];
+                    }
+
+                    obj[childName].push(childObj);
+                }
             }
         }
 

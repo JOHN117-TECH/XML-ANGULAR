@@ -1,1 +1,41 @@
-<p>dynamic-host works!</p>,
+<div *ngIf="!(estructura$ | async)">Cargando...</div>
+
+<div *ngIf="estructura$ | async as estructura">
+    <div *ngIf="estructura?.Controles?.Control?.length">
+        <div *ngFor="let ctrl of estructura.Controles.Control">
+            <ng-container [ngSwitch]="ctrl.Tipo">
+
+                <!-- Tipo -->
+                <!--<div>{{ ctrl.Tipo }}</div>-->
+
+                <!-- Salto de línea -->
+                <div *ngSwitchCase="'SaltoLinea'" style="width: 100%; clear: both;">
+                    <div [ngSwitch]="ctrl.AlineacionNuevaLinea">
+                        <div *ngSwitchCase="'Izquierda'">
+                            <br />
+                        </div>
+                        <div *ngSwitchCase="'Derecha'">
+                            <br />
+                        </div>
+                        <div *ngSwitchCase="'Centro'">
+                            <br />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Label -->
+                <label *ngSwitchCase="'Label'" [style.width]="ctrl.Largo" [hidden]="ctrl.Visible === '0'">
+                    <h2 class="font-rbt-rglr text-xl font-bold">
+                        {{ ctrl.Texto }}
+                    </h2>
+                </label>
+
+                <!-- Imagen -->
+                <div class="flex justify-center">
+                    <img *ngSwitchCase="'Image'" [src]="imagenPath + (ctrl.RutaImagen?.split('/').pop() || '')"
+                        [width]="ctrl.Ancho" [height]="ctrl.Alto" />
+                </div>
+            </ng-container>
+        </div>
+    </div>
+</div>

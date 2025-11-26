@@ -1607,7 +1607,7 @@
 <Tipo>Label</Tipo>
 <Nombre>lblNoAsegurable</Nombre>
 <Largo>650px</Largo>
-<Texto>Lamentamos informarle que el solicitante no cumple con los requisitos de asegurabilidad que estipulan las pol&oacute;ticas vigentes del ramo por lo tanto no es posible ofrecer la cobertura.</Texto>
+<Texto>Lamentamos informarle que el solicitante no cumple con los requisitos de asegurabilidad que estipulan las polóticas vigentes del ramo por lo tanto no es posible ofrecer la cobertura.</Texto>
 <Visible>0</Visible>
 <ClaseEstilo>letraLeyendasBoldRoja</ClaseEstilo>
 <ColorFondo>Transparent</ColorFondo>
